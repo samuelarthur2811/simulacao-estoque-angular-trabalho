@@ -1,0 +1,120 @@
+<div class="form-container">
+  <h2>Cadastro de Produto</h2>
+
+  <div *ngIf="sucessoMsg" class="alert alert-success">{{ sucessoMsg }}</div>
+  <div *ngIf="erroMsg" class="alert alert-danger">{{ erroMsg }}</div>
+
+  <form [formGroup]="productForm" (ngSubmit)="onSubmit()">
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="nome">Nome do Produto *</label>
+        <input id="nome" type="text" formControlName="nome" placeholder="Ex: Portátil Dell">
+        <span class="error" *ngIf="f['nome'].touched && f['nome'].errors?.['required']">Nome é obrigatório.</span>
+        <span class="error" *ngIf="f['nome'].touched && f['nome'].errors?.['minlength']">Mínimo de 3 caracteres.</span>
+      </div>
+
+      <div class="form-group">
+        <label for="codigo">Código do Produto *</label>
+        <input id="codigo" type="text" formControlName="codigo" placeholder="Ex: NTB123">
+        <span class="error" *ngIf="f['codigo'].touched && f['codigo'].invalid">Código inválido ou em branco.</span>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="categoria">Categoria *</label>
+        <select id="categoria" formControlName="categoria">
+          <option value="" disabled selected>Selecione uma categoria</option>
+          <option value="eletronicos">Eletrónicos</option>
+          <option value="moveis">Móveis</option>
+          <option value="escritorio">Escritório</option>
+            <option value="outros">Outros</option>
+        </select>
+        <span class="error" *ngIf="f['categoria'].touched && f['categoria'].invalid">Categoria é obrigatória.</span>
+      </div>
+
+      <div class="form-group">
+        <label for="quantidade">Qtd. em Estoque *</label>
+        <input id="quantidade" type="number" formControlName="quantidade" placeholder="0">
+        <span class="error" *ngIf="f['quantidade'].touched && f['quantidade'].invalid">Quantidade inválida.</span>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="preco">Preço (R$) *</label>
+        <input id="preco" type="number" step="0.01" formControlName="preco" placeholder="0.00">
+        <span class="error" *ngIf="f['preco'].touched && f['preco'].invalid">Preço inválido.</span>
+      </div>
+
+      <div class="form-group">
+        <label for="dataCadastro">Data de Cadastro *</label>
+        <input id="dataCadastro" type="date" formControlName="dataCadastro">
+        <span class="error" *ngIf="f['dataCadastro'].touched && f['dataCadastro'].invalid">Data é obrigatória.</span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="descricao">Descrição do Produto</label>
+      <textarea id="descricao" rows="4" formControlName="descricao" placeholder="Detalhes adicionais..."></textarea>
+      <span class="error" *ngIf="f['descricao'].touched && f['descricao'].errors?.['maxlength']">Máximo de 200 caracteres.</span>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn btn-secondary" (click)="onReset()">Limpar Formulário</button>
+      <button type="submit" class="btn btn-primary" [disabled]="productForm.invalid">Cadastrar Produto</button>
+    </div>
+
+  </form>
+
+  <div class="lista-container" *ngIf="produtosCadastrados.length > 0">
+
+    <div class="lista-header">
+      <h3>Produtos Cadastrados ({{ produtosCadastrados.length }})</h3>
+
+     <div class="lista-actions">
+
+        <button *ngIf="temProdutoSelecionado" type="button" class="btn btn-warning-outline" (click)="onRemoverSelecionados()">
+           Remover Selecionados
+        </button>
+
+        <button type="button" class="btn btn-danger-outline" (click)="onLimparLista()">
+           Limpar Tudo
+        </button>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>X</th>
+            <th>Código</th>
+            <th>Nome</th>
+            <th>Categoria</th>
+            <th>Qtd.</th>
+            <th>Preço</th>
+            <th>Data</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let produto of produtosCadastrados; let i = index">
+            <td>
+              <input type="checkbox" class="checkbox-produto"
+                     [checked]="produto.selecionado"
+                     (change)="alternarSelecao(i)">
+            </td>
+            <td><strong>{{ produto.codigo }}</strong></td>
+            <td>{{ produto.nome }}</td>
+            <td style="text-transform: capitalize;">{{ produto.categoria }}</td>
+            <td>{{ produto.quantidade }}</td>
+            <td>R$ {{ produto.preco | number:'1.2-2' }}</td>
+            <td>{{ produto.dataCadastro | date:'dd/MM/yyyy' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
